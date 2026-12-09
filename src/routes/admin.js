@@ -1,0 +1,13 @@
+const router = require('express').Router();
+const express = require('express');
+const { wrap } = require('../middleware/error');
+const rateLimit = require('../middleware/rateLimit');
+const { requireAdmin } = require('../middleware/auth');
+const auth = require('../controllers/auth'), leads = require('../controllers/leads'), items = require('../controllers/items'), settings = require('../controllers/settings'), media = require('../controllers/media');
+router.post('/login', rateLimit(10, 60000), auth.login);
+router.use(requireAdmin);
+router.get('/settings', wrap(settings.get)); router.put('/settings', wrap(settings.update));
+router.get('/leads', wrap(leads.list)); router.put('/leads/:id', wrap(leads.update)); router.delete('/leads/:id', wrap(leads.remove));
+router.get('/items/:kind', wrap(items.list)); router.post('/items', wrap(items.create)); router.put('/items/:id', wrap(items.update)); router.delete('/items/:id', wrap(items.remove));
+router.post('/upload', express.raw({ type: 'image/*', limit: '3mb' }), wrap(media.upload));
+module.exports = router;
