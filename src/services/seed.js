@@ -13,4 +13,29 @@ module.exports = async () => {
     }
     await Setting.create({ _id: 'seeded_projects_1', data: {} });
   }
+  if (!(await Setting.findById('seeded_contacts_1'))) {
+    const settings = await Setting.findById('main');
+    if (settings) {
+      settings.data = {
+        ...settings.data,
+        phone: '0555 059 303',
+        address: 'г. Бишкек, ул. Токтогула, 230',
+        hours: 'Пн–Сб: 10:00–20:00, Вс: выходной',
+        socials: 'instagram|@ihsan_it_academy|https://www.instagram.com/ihsan_it_academy/\ntelegram|@ihsan_it_academy|'
+      };
+      await settings.save();
+    }
+    await Setting.create({ _id: 'seeded_contacts_1', data: {} });
+  }
+  if (!(await Setting.findById('seeded_contacts_2'))) {
+    const settings = await Setting.findById('main');
+    if (settings?.data?.socials === 'instagram|@ihsan_it_academy|https://www.instagram.com/ihsan_it_academy/') {
+      settings.data = {
+        ...settings.data,
+        socials: 'instagram|@ihsan_it_academy|https://www.instagram.com/ihsan_it_academy/\ntelegram|@ihsan_it_academy|'
+      };
+      await settings.save();
+    }
+    await Setting.create({ _id: 'seeded_contacts_2', data: {} });
+  }
 };

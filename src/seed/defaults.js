@@ -14,8 +14,8 @@ exports.SETTINGS = {
   aboutCardValue: '87%', aboutCardText: 'увеличили поток заявок наших клиентов с первых недель',
   plansTitle: '', plansSub: 'Выберите свой идеальный тариф', toolsTitle: '', toolsSub: 'которые мы используем',
   contactAbout: 'TurboDevs — креативная IT-команда, которая усиливает ваш бизнес с помощью передовых технологий.',
-  phone: '+996 555 922 522', address: 'Город Бишкек, Улица Красная, 8 а/б', hours: '10:00-20:00', geoLabel: 'Геоданные', mapImage: '',
-  socials: 'instagram|@turbodevs.io|\ntelegram|@altynbekovz|',
+  phone: '0555 059 303', address: 'г. Бишкек, ул. Токтогула, 230', hours: 'Пн–Сб: 10:00–20:00, Вс: выходной', geoLabel: 'Геоданные', mapImage: '',
+  socials: 'instagram|@ihsan_it_academy|https://www.instagram.com/ihsan_it_academy/\ntelegram|@ihsan_it_academy|',
   formTitle: 'Оставьте свой номер и наши специалисты свяжутся с вами',
   formSub: 'Мы здесь, чтобы помочь! Наши специалисты ответят в течение 15–60 минут в зависимости от нагрузки.',
   footer: '© TURBO DEVS', consentText: '', privacyText: '[Заглушка] Текст политики обработки данных предоставляет заказчик.'
