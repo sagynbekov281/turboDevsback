@@ -1,6 +1,10 @@
 const Item = require('../models/Item');
 const Setting = require('../models/Setting');
-const { ITEMS, REAL_PROJECTS, FAQ, SETTINGS } = require('../seed/defaults');
+const {
+  ITEMS, REAL_PROJECTS, FAQ, SETTINGS, SERVICE_ADDITIONS, SERVICE_FAQ_ADDITIONS,
+  RETIRED_SERVICE_FAQ_QUESTIONS, WEBSITE_SERVICE, WHY_ADDITIONS
+} = require('../seed/defaults');
+const localized = value => typeof value === 'string' ? value : value?.ru;
 module.exports = async () => {
   if (!(await Setting.findById('seeded'))) {          // seed once, never again (even if everything is deleted later)
     if (!(await Item.countDocuments())) await Item.insertMany(ITEMS);
@@ -12,6 +16,83 @@ module.exports = async () => {
       if (!(await Item.findOne({ kind: 'project', 'data.url': d.url }))) await Item.create({ kind: 'project', data: d, order: i, published: true });
     }
     await Setting.create({ _id: 'seeded_projects_1', data: {} });
+  }
+  if (!(await Setting.findById('seeded_services_1'))) {
+    for (const [i, [title, text, icon, image, features]] of SERVICE_ADDITIONS.entries()) {
+      if (!(await Item.findOne({ kind: 'service', 'data.title': title }))) {
+        await Item.create({ kind: 'service', data: { title, text, icon, image, features }, order: i + 6, published: true });
+      }
+    }
+    await Setting.create({ _id: 'seeded_services_1', data: {} });
+  }
+  if (!(await Setting.findById('seeded_services_merge_1'))) {
+    const services = await Item.find({ kind: 'service' });
+    const oldWebsiteTitles = ['Landing Page / Сайт-Визитка', 'Корпоративный Вебсайт'];
+    const websiteItems = services.filter(item => {
+      const title = localized(item.data?.title);
+      return oldWebsiteTitles.includes(title) || title === WEBSITE_SERVICE.title;
+    });
+    const merged = websiteItems.find(item => {
+      return localized(item.data?.title) === WEBSITE_SERVICE.title;
+    }) || websiteItems[0];
+    if (merged) {
+      const orderValues = websiteItems.map(item => item.order).filter(Number.isFinite);
+      merged.data = { ...merged.data, ...WEBSITE_SERVICE };
+      merged.order = orderValues.length ? Math.min(...orderValues) : 0;
+      merged.published = websiteItems.some(item => item.published);
+      merged.markModified('data');
+      await merged.save();
+      for (const item of websiteItems) {
+        if (String(item._id) !== String(merged._id)) {
+          item.published = false;
+          await item.save();
+        }
+      }
+    }
+    const projects = await Item.find({ kind: 'project' });
+    for (const project of projects) {
+      const data = project.data && typeof project.data === 'object' ? { ...project.data } : {};
+      let updated = false;
+      if (typeof data.service === 'string' && oldWebsiteTitles.includes(data.service)) {
+        data.service = WEBSITE_SERVICE.title;
+        updated = true;
+      } else if (data.service && typeof data.service === 'object') {
+        const service = { ...data.service };
+        Object.keys(service).forEach(language => {
+          if (oldWebsiteTitles.includes(service[language])) {
+            service[language] = WEBSITE_SERVICE.title;
+            updated = true;
+          }
+        });
+        if (updated) data.service = service;
+      }
+      if (updated) {
+        project.data = data;
+        project.markModified('data');
+        await project.save();
+      }
+    }
+    for (const [i, [title]] of SERVICE_ADDITIONS.entries()) {
+      const service = services.find(item => localized(item.data?.title) === title);
+      if (service && service.order !== i + 5) {
+        service.order = i + 5;
+        await service.save();
+      }
+    }
+    await Setting.create({ _id: 'seeded_services_merge_1', data: {} });
+  }
+  if (!(await Setting.findById('seeded_why_technical_1'))) {
+    const items = await Item.find({ kind: 'why' });
+    let order = items.reduce((highest, item) => Math.max(highest, Number.isFinite(item.order) ? item.order : -1), -1) + 1;
+    for (const [title, text, icon] of WHY_ADDITIONS) {
+      const exists = items.some(item => localized(item.data?.title) === title);
+      if (!exists) {
+        const item = await Item.create({ kind: 'why', data: { title, text, icon }, order, published: true });
+        items.push(item);
+        order += 1;
+      }
+    }
+    await Setting.create({ _id: 'seeded_why_technical_1', data: {} });
   }
   if (!(await Setting.findById('seeded_contacts_1'))) {
     const settings = await Setting.findById('main');
@@ -57,6 +138,38 @@ module.exports = async () => {
       await item.save();
     }
     await Setting.create({ _id: 'seeded_faq_answers_1', data: {} });
+  }
+  if (!(await Setting.findById('seeded_faq_services_1'))) {
+    const items = await Item.find({ kind: 'faq' });
+    let order = items.reduce((highest, item) => Math.max(highest, Number.isFinite(item.order) ? item.order : -1), -1) + 1;
+    for (const [q, a] of SERVICE_FAQ_ADDITIONS) {
+      const exists = items.some(item => localized(item.data?.q) === q);
+      if (!exists) {
+        const item = await Item.create({ kind: 'faq', data: { q, a }, order, published: true });
+        items.push(item);
+        order += 1;
+      }
+    }
+    await Setting.create({ _id: 'seeded_faq_services_1', data: {} });
+  }
+  if (!(await Setting.findById('seeded_faq_trim_1'))) {
+    const items = await Item.find({ kind: 'faq' });
+    for (const item of items) {
+      if (RETIRED_SERVICE_FAQ_QUESTIONS.includes(localized(item.data?.q)) && item.published) {
+        item.published = false;
+        await item.save();
+      }
+    }
+    const [q, a] = SERVICE_FAQ_ADDITIONS[0];
+    let technicalFaq = items.find(item => localized(item.data?.q) === q);
+    if (!technicalFaq) {
+      const order = items.reduce((highest, item) => Math.max(highest, Number.isFinite(item.order) ? item.order : -1), -1) + 1;
+      technicalFaq = await Item.create({ kind: 'faq', data: { q, a }, order, published: true });
+    } else if (!technicalFaq.published) {
+      technicalFaq.published = true;
+      await technicalFaq.save();
+    }
+    await Setting.create({ _id: 'seeded_faq_trim_1', data: {} });
   }
   if (!(await Setting.findById('seeded_privacy_policy_1'))) {
     const settings = await Setting.findById('main');
