@@ -3,6 +3,8 @@ const { wrap } = require('../middleware/error');
 const rateLimit = require('../middleware/rateLimit');
 const { getContent } = require('../controllers/content');
 const leads = require('../controllers/leads');
+const updates = require('../services/updates');
+router.get('/updates', updates.stream);
 router.get('/content', wrap(getContent));
 router.post('/leads', rateLimit(5, 60000), wrap(leads.create));
 module.exports = router;

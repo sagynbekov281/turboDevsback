@@ -8,6 +8,7 @@ app.disable('x-powered-by');
 app.use(cors({ origin: env.origins.includes('*') ? true : env.origins }));
 app.use((req, res, next) => { res.set({ 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin' }); next(); });
 app.use(express.json({ limit: '200kb' }));
+app.use('/api', (_, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
 app.get('/health', (_, res) => res.send('ok'));
 app.get('/media/:id', wrap(media.serve));
 app.use('/api', require('./routes/public'));

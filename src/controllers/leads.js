@@ -14,6 +14,10 @@ exports.create = async (req, res) => {
 exports.list = async (_, res) => res.json(await Lead.find().sort({ createdAt: -1 }).limit(1000));
 exports.update = async (req, res) => {
   if (!['new', 'done'].includes(req.body.status)) return res.status(400).json({ error: 'status' });
-  res.json(await Lead.findByIdAndUpdate(req.params.id, { status: req.body.status }, { new: true }));
+  const lead = await Lead.findByIdAndUpdate(req.params.id, { status: req.body.status }, { new: true });
+  res.json(lead);
 };
-exports.remove = async (req, res) => { await Lead.findByIdAndDelete(req.params.id); res.json({ ok: true }); };
+exports.remove = async (req, res) => {
+  await Lead.findByIdAndDelete(req.params.id);
+  res.json({ ok: true });
+};
