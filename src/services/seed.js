@@ -2,9 +2,17 @@ const Item = require('../models/Item');
 const Setting = require('../models/Setting');
 const {
   ITEMS, REAL_PROJECTS, FAQ, SETTINGS, SERVICE_ADDITIONS, SERVICE_FAQ_ADDITIONS,
-  RETIRED_SERVICE_FAQ_QUESTIONS, WEBSITE_SERVICE, WHY_ADDITIONS
+  RETIRED_SERVICE_FAQ_QUESTIONS, WEBSITE_SERVICE, SERVER_SERVICE, WHY_ADDITIONS
 } = require('../seed/defaults');
 const localized = value => typeof value === 'string' ? value : value?.ru;
+const renameBrand = value => {
+  if (typeof value === 'string') return value.replace(/(?<![\w@])TURBO\s*DEVS(?![\w.-])/gi, 'ИП Аманбаев');
+  if (Array.isArray(value)) return value.map(renameBrand);
+  if (value && typeof value === 'object' && value.constructor === Object) {
+    return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, renameBrand(entry)]));
+  }
+  return value;
+};
 module.exports = async () => {
   if (!(await Setting.findById('seeded'))) {          // seed once, never again (even if everything is deleted later)
     if (!(await Item.countDocuments())) await Item.insertMany(ITEMS);
@@ -80,6 +88,25 @@ module.exports = async () => {
       }
     }
     await Setting.create({ _id: 'seeded_services_merge_1', data: {} });
+  }
+  if (!(await Setting.findById('seeded_services_server_reorder_1'))) {
+    const services = await Item.find({ kind: 'service' });
+    let server = services.find(item => localized(item.data?.title) === SERVER_SERVICE.title);
+    if (!server) {
+      server = await Item.create({ kind: 'service', data: SERVER_SERVICE, order: 3, published: true });
+      services.push(server);
+    }
+    const orderedServices = ITEMS.filter(item => item.kind === 'service').sort((a, b) => a.order - b.order);
+    for (const defaultService of orderedServices) {
+      const item = services.find(service => localized(service.data?.title) === localized(defaultService.data?.title));
+      const publishServer = defaultService.data.title === SERVER_SERVICE.title && item && !item.published;
+      if (item && (item.order !== defaultService.order || publishServer)) {
+        item.order = defaultService.order;
+        if (publishServer) item.published = true;
+        await item.save();
+      }
+    }
+    await Setting.create({ _id: 'seeded_services_server_reorder_1', data: {} });
   }
   if (!(await Setting.findById('seeded_why_technical_1'))) {
     const items = await Item.find({ kind: 'why' });
@@ -185,5 +212,43 @@ module.exports = async () => {
       await settings.save();
     }
     await Setting.create({ _id: 'seeded_privacy_policy_1', data: {} });
+  }
+  if (!(await Setting.findById('seeded_brand_ip_amanbaev_1'))) {
+    const settings = await Setting.findById('main');
+    if (settings) {
+      const data = renameBrand(settings.data);
+      if (JSON.stringify(data) !== JSON.stringify(settings.data)) {
+        settings.data = data;
+        settings.markModified('data');
+        await settings.save();
+      }
+    }
+    const items = await Item.find({});
+    for (const item of items) {
+      const data = renameBrand(item.data);
+      if (JSON.stringify(data) !== JSON.stringify(item.data)) {
+        item.data = data;
+        item.markModified('data');
+        await item.save();
+      }
+    }
+    await Setting.create({ _id: 'seeded_brand_ip_amanbaev_1', data: {} });
+  }
+  if (!(await Setting.findById('seeded_plans_1'))) {
+    const plans = ITEMS.filter(item => item.kind === 'plan');
+    const existingPlans = await Item.find({ kind: 'plan' }).sort({ order: 1, _id: 1 });
+    for (const [i, plan] of plans.entries()) {
+      const item = existingPlans[i];
+      if (item) {
+        item.data = plan.data;
+        item.order = i;
+        item.published = true;
+        item.markModified('data');
+        await item.save();
+      } else {
+        await Item.create({ kind: plan.kind, data: plan.data, order: i, published: true });
+      }
+    }
+    await Setting.create({ _id: 'seeded_plans_1', data: {} });
   }
 };
