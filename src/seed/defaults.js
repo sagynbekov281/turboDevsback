@@ -39,8 +39,8 @@ exports.SETTINGS = {
   aboutCardValue: '87%', aboutCardText: 'увеличили поток заявок наших клиентов с первых недель',
   plansTitle: '', plansSub: 'Выберите свой идеальный тариф', toolsTitle: '', toolsSub: 'которые мы используем',
   contactAbout: 'ИП Аманбаев — команда, которая усиливает ваш бизнес с помощью передовых технологий.',
-  phone: '0555 059 303', address: 'г. Бишкек, ул. Токтогула, 230', hours: 'Пн–Сб: 10:00–20:00, Вс: выходной', geoLabel: 'Геоданные', mapImage: '',
-  socials: 'instagram|@ihsan_it_academy|https://www.instagram.com/ihsan_it_academy/\ntelegram|@ihsan_it_academy|',
+  phone: '0706040305', address: 'г. Бишкек, ул. Токтогула, 230', hours: 'Пн–Сб: 10:00–20:00, Вс: выходной', geoLabel: 'Геоданные', mapImage: '',
+  socials: 'instagram|@omurbek_amanbaev|https://www.instagram.com/omurbek_amanbaev/\ntelegram|@omurbek_amanbaev|https://t.me/omurbek_amanbaev',
   formTitle: 'Оставьте свой номер и наши специалисты свяжутся с вами',
   formSub: 'Мы здесь, чтобы помочь! Наши специалисты ответят в течение 15–60 минут в зависимости от нагрузки.',
   footer: '© ИП Аманбаев', consentText: 'Отправляя заявку, вы соглашаетесь на обработку указанных данных для ответа на ваш запрос.', privacyText: PRIVACY_TEXT
@@ -82,11 +82,11 @@ const WEBSITE_SERVICE = {
 };
 exports.WEBSITE_SERVICE = WEBSITE_SERVICE;
 const SERVER_SERVICE = {
-  title: 'Серверы и хостинг',
-  text: 'Настраиваем и сопровождаем серверы для сайтов и приложений: от размещения и домена до резервного копирования и защиты.',
+  title: 'Сервер баз данных',
+  text: 'Настраиваем и сопровождаем серверы баз данных: подключаем к приложениям, настраиваем доступ, резервное копирование и защиту данных.',
   icon: 'server',
-  image: '/services/software.webp',
-  features: 'Настройка и администрирование VPS/VDS\nРазмещение и публикация сайтов или приложений\nНастройка домена, SSL и корпоративной почты\nРезервные копии, безопасность и мониторинг\nАренда или продажа серверов'
+  image: '/services/database-server.jpg',
+  features: 'Установка и настройка сервера базы данных\nПодключение к сайту или приложению\nНастройка доступа и защиты данных\nРезервное копирование и восстановление\nМониторинг и оптимизация работы базы'
 };
 exports.SERVER_SERVICE = SERVER_SERVICE;
 const FEATS = {

@@ -108,6 +108,58 @@ module.exports = async () => {
     }
     await Setting.create({ _id: 'seeded_services_server_reorder_1', data: {} });
   }
+  if (!(await Setting.findById('seeded_services_database_server_1'))) {
+    const services = await Item.find({ kind: 'service' });
+    const server = services.find(item => localized(item.data?.title) === SERVER_SERVICE.title)
+      || services.find(item => localized(item.data?.title) === 'Серверы и хостинг');
+    let activeServer = server;
+    if (!activeServer) {
+      activeServer = await Item.create({ kind: 'service', data: SERVER_SERVICE, order: 3, published: true });
+      services.push(activeServer);
+    } else {
+      const currentData = activeServer.data && typeof activeServer.data === 'object' ? activeServer.data : {};
+      activeServer.data = { ...currentData, ...SERVER_SERVICE };
+      activeServer.order = 3;
+      activeServer.published = true;
+      activeServer.markModified('data');
+      await activeServer.save();
+    }
+    for (const item of services) {
+      if (item !== activeServer && localized(item.data?.title) === 'Серверы и хостинг' && item.published) {
+        item.published = false;
+        await item.save();
+      }
+    }
+    const orderedServices = ITEMS.filter(item => item.kind === 'service').sort((a, b) => a.order - b.order);
+    for (const defaultService of orderedServices) {
+      const item = services.find(service => localized(service.data?.title) === localized(defaultService.data?.title));
+      if (item && item.order !== defaultService.order) {
+        item.order = defaultService.order;
+        await item.save();
+      }
+    }
+    await Setting.create({ _id: 'seeded_services_database_server_1', data: {} });
+  }
+  if (!(await Setting.findById('seeded_services_database_server_2'))) {
+    const services = await Item.find({ kind: 'service' });
+    const server = services.find(item => localized(item.data?.title) === SERVER_SERVICE.title);
+    if (server) {
+      const currentData = server.data && typeof server.data === 'object' ? server.data : {};
+      server.data = { ...currentData, ...SERVER_SERVICE };
+      server.order = 3;
+      server.published = true;
+      server.markModified('data');
+      await server.save();
+    }
+    for (const item of services) {
+      const title = localized(item.data?.title);
+      if (item !== server && ['Серверы и хостинг', SERVER_SERVICE.title].includes(title) && item.published) {
+        item.published = false;
+        await item.save();
+      }
+    }
+    await Setting.create({ _id: 'seeded_services_database_server_2', data: {} });
+  }
   if (!(await Setting.findById('seeded_why_technical_1'))) {
     const items = await Item.find({ kind: 'why' });
     let order = items.reduce((highest, item) => Math.max(highest, Number.isFinite(item.order) ? item.order : -1), -1) + 1;
@@ -145,6 +197,18 @@ module.exports = async () => {
       await settings.save();
     }
     await Setting.create({ _id: 'seeded_contacts_2', data: {} });
+  }
+  if (!(await Setting.findById('seeded_contacts_3'))) {
+    const settings = await Setting.findById('main');
+    if (settings) {
+      settings.data = {
+        ...settings.data,
+        phone: '0706040305',
+        socials: 'instagram|@omurbek_amanbaev|https://www.instagram.com/omurbek_amanbaev/\ntelegram|@omurbek_amanbaev|https://t.me/omurbek_amanbaev'
+      };
+      await settings.save();
+    }
+    await Setting.create({ _id: 'seeded_contacts_3', data: {} });
   }
   if (!(await Setting.findById('seeded_faq_answers_1'))) {
     const items = await Item.find({ kind: 'faq' });
